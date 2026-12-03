@@ -3,9 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 
 // Layouts
-import PublicLayout  from './layouts/PublicLayout.jsx'
-import AuthLayout    from './layouts/AuthLayout.jsx'
-import AppLayout     from './layouts/AppLayout.jsx'
+import PublicLayout from './layouts/PublicLayout.jsx'
+import AuthLayout   from './layouts/AuthLayout.jsx'
 
 // Guards
 import ProtectedRoute from './components/ProtectedRoute.jsx'
@@ -22,26 +21,22 @@ import ContactPage     from './pages/public/ContactPage.jsx'
 import LoginPage    from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
-// App pages
-import DashboardPage from './pages/DashboardPage.jsx'
-import {
-  ExpertsPage, ProjectsPage, WorkshopsPage,
-  MessagesPage, NotificationsPage, SettingsPage, ComingSoonPage,
-} from './pages/PlaceholderPages.jsx'
+// Placeholder for coming-soon college sub-pages
+import { ComingSoonPage } from './pages/PlaceholderPages.jsx'
 
-// Expert dashboard (eager — small bundle)
-import ExpertLayout          from './layouts/ExpertLayout.jsx'
-import ExpertOverview        from './pages/expert/ExpertOverview.jsx'
-import ExpertProfile         from './pages/expert/ExpertProfile.jsx'
-import ExpertSkills          from './pages/expert/ExpertSkills.jsx'
-import ExpertCertifications  from './pages/expert/ExpertCertifications.jsx'
-import ExpertProjects        from './pages/expert/ExpertProjects.jsx'
-import ExpertGitHub          from './pages/expert/ExpertGitHub.jsx'
-import ExpertVerification    from './pages/expert/ExpertVerification.jsx'
-import ExpertOpportunities   from './pages/expert/ExpertOpportunities.jsx'
-import ExpertInterviews      from './pages/expert/ExpertInterviews.jsx'
+// Expert dashboard
+import ExpertLayout         from './layouts/ExpertLayout.jsx'
+import ExpertOverview       from './pages/expert/ExpertOverview.jsx'
+import ExpertProfile        from './pages/expert/ExpertProfile.jsx'
+import ExpertSkills         from './pages/expert/ExpertSkills.jsx'
+import ExpertCertifications from './pages/expert/ExpertCertifications.jsx'
+import ExpertProjects       from './pages/expert/ExpertProjects.jsx'
+import ExpertGitHub         from './pages/expert/ExpertGitHub.jsx'
+import ExpertVerification   from './pages/expert/ExpertVerification.jsx'
+import ExpertOpportunities  from './pages/expert/ExpertOpportunities.jsx'
+import ExpertInterviews     from './pages/expert/ExpertInterviews.jsx'
 
-// College dashboard (lazy)
+// College dashboard (lazy-loaded)
 const CollegeLayout   = lazy(() => import('./layouts/CollegeLayout.jsx'))
 const CollegeOverview = lazy(() => import('./pages/college/CollegeOverview.jsx'))
 const CollegeProfile  = lazy(() => import('./pages/college/CollegeProfile.jsx'))
@@ -77,19 +72,6 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
 
-          {/* ── Generic protected app (legacy) ─────────── */}
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-              <Route path="/dashboard"     element={<DashboardPage />} />
-              <Route path="/experts"       element={<ExpertsPage />} />
-              <Route path="/projects"      element={<ProjectsPage />} />
-              <Route path="/workshops"     element={<WorkshopsPage />} />
-              <Route path="/messages"      element={<MessagesPage />} />
-              <Route path="/notifications" element={<NotificationsPage />} />
-              <Route path="/settings"      element={<SettingsPage />} />
-            </Route>
-          </Route>
-
           {/* ── Expert dashboard (role = expert) ────────── */}
           <Route element={<ProtectedRoute allowedRole="expert" />}>
             <Route element={<ExpertLayout />}>
@@ -102,8 +84,8 @@ export default function App() {
               <Route path="/expert/verification"   element={<ExpertVerification />} />
               <Route path="/expert/opportunities"  element={<ExpertOpportunities />} />
               <Route path="/expert/interviews"     element={<ExpertInterviews />} />
-              <Route path="/expert/notifications"  element={<NotificationsPage />} />
-              <Route path="/expert/settings"       element={<SettingsPage />} />
+              <Route path="/expert/notifications"  element={<ComingSoonPage title="Notifications"  description="Stay up to date with your activity." />} />
+              <Route path="/expert/settings"       element={<ComingSoonPage title="Settings"       description="Manage your expert account." />} />
             </Route>
           </Route>
 
@@ -119,12 +101,13 @@ export default function App() {
               <Route path="/college/evaluation"    element={<ComingSoonPage title="Evaluation & Feedback" description="Review interview assessments and feedback." />} />
               <Route path="/college/verified"      element={<ComingSoonPage title="Verified Experts"      description="Review your verified expert engagements." />} />
               <Route path="/college/notifications" element={<ComingSoonPage title="Notifications"         description="Stay up to date with college activity." />} />
-              <Route path="/college/settings"      element={<ComingSoonPage title="Settings"              description="Manage your college account and preferences." />} />
+              <Route path="/college/settings"      element={<ComingSoonPage title="Settings"              description="Manage your college account." />} />
             </Route>
           </Route>
 
-          {/* ── Fallback ────────────────────────────────── */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* ── Catch-all: redirect old /dashboard to role-correct home ── */}
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
+          <Route path="*"          element={<Navigate to="/" replace />} />
 
         </Routes>
       </Suspense>

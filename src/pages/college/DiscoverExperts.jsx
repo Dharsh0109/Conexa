@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Search, SlidersHorizontal, Star, Github, CheckCircle2, Clock,
-  X, ExternalLink, Bookmark, BookmarkCheck, Send, ChevronDown,
+  X, ExternalLink, Bookmark, BookmarkCheck, Send, ChevronDown, UserPlus,
 } from 'lucide-react'
-import { expertDirectory as initialExperts } from '../../data/collegeMockData.js'
+import { expertDirectory as mockExperts } from '../../data/collegeMockData.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 const DOMAINS = ['All', 'Artificial Intelligence', 'Cloud & DevOps', 'Data Science', 'Cybersecurity', 'Blockchain & Web3', 'Robotics & Embedded Systems', 'Product Management', 'Quantum Computing']
 const EXPERIENCE = ['All', '0–5 years', '6–10 years', '11+ years']
@@ -246,7 +247,30 @@ function ExpertDetailModal({ expert, onClose, onSave, onRequest }) {
 }
 
 export default function DiscoverExperts() {
-  const [experts, setExperts] = useState(initialExperts)
+  const { expertRegistry } = useAuth()
+
+  // Merge mock experts + registered experts (registered ones appear first)
+  const baseExperts = useMemo(() => {
+    const registeredIds = new Set(expertRegistry.map(e => e.id))
+    const filteredMock  = mockExperts.filter(e => !registeredIds.has(e.id))
+    return [...expertRegistry, ...filteredMock]
+  }, [expertRegistry])
+
+  const [experts, setExperts] = useState(baseExperts)
+
+  // Keep experts in sync when registry changes (e.g. new expert saves profile)
+  useMemo(() => {
+    setExperts(prev => {
+      const registeredIds = new Set(expertRegistry.map(e => e.id))
+      const filteredMock  = mockExperts.filter(e => !registeredIds.has(e.id))
+      const merged = [...expertRegistry, ...filteredMock]
+      // Preserve saved state from current list
+      return merged.map(e => {
+        const existing = prev.find(p => p.id === e.id)
+        return existing ? { ...e, saved: existing.saved } : e
+      })
+    })
+  }, [expertRegistry])
   const [query, setQuery]     = useState('')
   const [domain, setDomain]   = useState('All')
   const [expRange, setExpRange] = useState('All')
