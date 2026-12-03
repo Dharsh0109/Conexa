@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Pencil, Trash2, Check, X, GraduationCap, Briefcase } from 'lucide-react'
-import { expertProfile } from '../../data/expertMockData.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 function SectionCard({ title, children }) {
   return (
@@ -37,20 +37,26 @@ function Field({ label, value, onChange, type = 'text', placeholder }) {
 }
 
 export default function ExpertProfile() {
+  const { user } = useAuth()
   const [saved, setSaved] = useState(false)
+
+  const initials = user?.name
+    ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+    : 'EX'
+
   const [form, setForm] = useState({
-    name:     expertProfile.name,
-    headline: expertProfile.headline,
-    email:    expertProfile.email,
-    phone:    expertProfile.phone,
-    location: expertProfile.location,
-    website:  expertProfile.website,
-    linkedin: expertProfile.linkedin,
-    summary:  expertProfile.summary,
+    name:     user?.name     ?? '',
+    headline: '',
+    email:    user?.email    ?? '',
+    phone:    '',
+    location: '',
+    website:  '',
+    linkedin: '',
+    summary:  '',
   })
 
-  const [education, setEducation] = useState(expertProfile.education)
-  const [experience, setExperience] = useState(expertProfile.experience)
+  const [education, setEducation]   = useState([])
+  const [experience, setExperience] = useState([])
   const [editingEdu, setEditingEdu] = useState(null)
   const [editingExp, setEditingExp] = useState(null)
 
@@ -91,7 +97,7 @@ export default function ExpertProfile() {
       {/* Avatar */}
       <div className="card p-5 flex items-center gap-5">
         <div className="w-16 h-16 rounded-2xl bg-sage-500 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
-          {expertProfile.avatar}
+          {initials}
         </div>
         <div>
           <p className="text-sm font-semibold text-moss-700">{form.name}</p>

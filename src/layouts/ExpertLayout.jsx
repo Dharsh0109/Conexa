@@ -6,7 +6,7 @@ import {
   ChevronLeft, ChevronRight, LogOut,
 } from 'lucide-react'
 import Logo from '../components/ui/Logo.jsx'
-import { expertProfile } from '../data/expertMockData.js'
+import { useAuth } from '../context/AuthContext.jsx'
 
 const NAV = [
   { label: 'Overview',            icon: LayoutDashboard, to: '/expert' },
@@ -25,6 +25,12 @@ const NAV = [
 export default function ExpertLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
+  const { user, logout } = useAuth()
+
+  // Derive initials from the logged-in user's name
+  const initials = user?.name
+    ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+    : 'EX'
 
   return (
     <div className="flex h-screen overflow-hidden bg-cream-100">
@@ -54,10 +60,10 @@ export default function ExpertLayout() {
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-sage-500 flex items-center justify-center
                               text-white text-sm font-bold flex-shrink-0">
-                {expertProfile.avatar}
+                {initials}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-cream-100 truncate">{expertProfile.name}</p>
+                <p className="text-xs font-semibold text-cream-100 truncate">{user?.name ?? 'Expert'}</p>
                 <p className="text-[10px] text-cream-400 truncate">Expert</p>
               </div>
             </div>
@@ -83,7 +89,7 @@ export default function ExpertLayout() {
         {/* Logout */}
         <div className="px-2 py-3 border-t border-olive-800">
           <button
-            onClick={() => navigate('/')}
+            onClick={() => { logout(); navigate('/') }}
             className="sidebar-link w-full text-left text-terracotta-300 hover:text-terracotta-200 hover:bg-olive-800"
             title={collapsed ? 'Exit' : undefined}
           >
@@ -100,10 +106,10 @@ export default function ExpertLayout() {
           <p className="text-sm font-semibold text-moss-700">Expert Dashboard</p>
           <div className="flex items-center gap-3">
             <span className="text-xs text-moss-400 hidden sm:block">
-              Verification: <span className="text-terracotta-500 font-medium">Interview Scheduled</span>
+              Verification: <span className="text-terracotta-500 font-medium">Pending</span>
             </span>
             <div className="w-8 h-8 rounded-full bg-sage-500 flex items-center justify-center text-white text-xs font-semibold">
-              {expertProfile.avatar}
+              {initials}
             </div>
           </div>
         </header>

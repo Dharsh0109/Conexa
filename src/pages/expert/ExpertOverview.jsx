@@ -1,5 +1,6 @@
 import { Award, FolderGit2, ShieldCheck, CalendarClock, CheckCircle2, Upload, Zap, Star } from 'lucide-react'
-import { expertProfile, certifications, projects, verificationSteps, interviews, recentActivity, notifications } from '../../data/expertMockData.js'
+import { certifications, projects, verificationSteps, interviews, recentActivity, notifications } from '../../data/expertMockData.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 const activityIcons = {
   apply:   { icon: Star,          color: 'bg-terracotta-100 text-terracotta-500' },
@@ -25,6 +26,8 @@ function StatCard({ icon: Icon, label, value, sub, iconBg }) {
 }
 
 export default function ExpertOverview() {
+  const { user } = useAuth()
+  const firstName = user?.name?.split(' ')[0] ?? 'there'
   const currentStep = verificationSteps.find(s => s.status === 'current')
   const completedSteps = verificationSteps.filter(s => s.status === 'completed').length
   const unread = notifications.filter(n => !n.read).length
@@ -33,7 +36,7 @@ export default function ExpertOverview() {
     <div className="space-y-6 max-w-6xl">
       {/* Welcome */}
       <div>
-        <h2 className="text-xl font-bold text-moss-700">Welcome back, {expertProfile.name.split(' ')[1]} 👋</h2>
+        <h2 className="text-xl font-bold text-moss-700">Welcome, {firstName} 👋</h2>
         <p className="text-sm text-moss-400 mt-0.5">Here's a snapshot of your CONEXA expert profile.</p>
       </div>
 
@@ -45,12 +48,12 @@ export default function ExpertOverview() {
             <div className="w-full bg-sand-200 rounded-full h-2.5">
               <div
                 className="bg-sage-500 h-2.5 rounded-full transition-all duration-700"
-                style={{ width: `${expertProfile.completionPercent}%` }}
+                style={{ width: '10%' }}
               />
             </div>
-            <p className="text-xs text-moss-400 mt-1">{expertProfile.completionPercent}% complete — add your GitHub profile to reach 90%</p>
+            <p className="text-xs text-moss-400 mt-1">10% complete — fill in your profile details to get started</p>
           </div>
-          <span className="text-3xl font-bold text-sage-500 flex-shrink-0">{expertProfile.completionPercent}%</span>
+          <span className="text-3xl font-bold text-sage-500 flex-shrink-0">10%</span>
         </div>
       </div>
 

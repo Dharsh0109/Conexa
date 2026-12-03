@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { useNavigate, Link } from 'react-router-dom'
 import { GraduationCap, Wrench } from 'lucide-react'
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 
@@ -18,13 +19,14 @@ const schema = z.object({
 })
 
 const roles = [
-  { id: 'institution', label: 'Institution',  icon: GraduationCap, desc: 'Universities, colleges & schools' },
-  { id: 'expert',      label: 'Expert',        icon: Wrench,        desc: 'Technical professionals & mentors' },
+  { id: 'institution', label: 'Institution', icon: GraduationCap, desc: 'Universities, colleges & schools', dest: '/college' },
+  { id: 'expert',      label: 'Expert',       icon: Wrench,        desc: 'Technical professionals & mentors', dest: '/expert/profile' },
 ]
 
 export default function RegisterPage() {
   const [role, setRole] = useState('institution')
-  const navigate = useNavigate()
+  const { login } = useAuth()
+  const navigate   = useNavigate()
 
   const {
     register,
@@ -32,10 +34,19 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) })
 
-  const onSubmit = async () => {
+  const onSubmit = async (data) => {
     // TODO: replace with real API call → api.post('/auth/register', { ...data, role })
     await new Promise((r) => setTimeout(r, 600))
-    navigate('/login')
+
+    const selected = roles.find((r) => r.id === role)
+
+    // Log the new user in immediately with their actual name + email
+    login(
+      { name: data.name, email: data.email, role: selected.id },
+      'mock-jwt-token'
+    )
+
+    navigate(selected.dest, { replace: true })
   }
 
   return (
@@ -66,10 +77,10 @@ export default function RegisterPage() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <Input label="Full name" placeholder="Jane Smith" error={errors.name?.message} {...register('name')} />
-        <Input label="Email address" type="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
-        <Input label="Password" type="password" placeholder="••••••••" error={errors.password?.message} {...register('password')} />
-        <Input label="Confirm password" type="password" placeholder="••••••••" error={errors.confirm?.message} {...register('confirm')} />
+        <Input label="Full name"        placeholder="Jane Smith"       error={errors.name?.message}     {...register('name')} />
+        <Input label="Email address"    type="email" placeholder="you@example.com" error={errors.email?.message}    {...register('email')} />
+        <Input label="Password"         type="password" placeholder="••••••••"     error={errors.password?.message} {...register('password')} />
+        <Input label="Confirm password" type="password" placeholder="••••••••"     error={errors.confirm?.message}  {...register('confirm')} />
 
         <Button type="submit" className="w-full justify-center" loading={isSubmitting}>
           Create account
