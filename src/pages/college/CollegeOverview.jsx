@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom'
 import {
   Search, Bookmark, FileText, CalendarClock, ShieldCheck,
-  TrendingUp, ArrowRight, Star, CheckCircle2,
+  TrendingUp, Star, CheckCircle2,
 } from 'lucide-react'
 import {
-  collegeStats, expertDirectory, applications, interviews, verifiedExperts, collegeProfile,
+  expertDirectory, applications, interviews, verifiedExperts, collegeProfile,
 } from '../../data/collegeMockData.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 
-function StatCard({ icon: Icon, label, value, sub, iconBg, to }) {
+function StatCard({ icon: Icon, label, value, sub, iconBg }) {
   return (
-    <Link to={to} className="card p-5 flex items-center gap-4 hover:shadow-panel transition-shadow group">
+    <div className="card p-5 flex items-center gap-4">
       <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
         <Icon size={20} />
       </div>
@@ -18,8 +19,7 @@ function StatCard({ icon: Icon, label, value, sub, iconBg, to }) {
         <p className="text-xs font-medium text-moss-500">{label}</p>
         {sub && <p className="text-[10px] text-moss-300 mt-0.5">{sub}</p>}
       </div>
-      <ArrowRight size={14} className="text-moss-300 group-hover:text-moss-500 transition-colors flex-shrink-0" />
-    </Link>
+    </div>
   )
 }
 
@@ -31,38 +31,31 @@ const statusConfig = {
 }
 
 export default function CollegeOverview() {
+  const { user, expertRegistry } = useAuth()
+  const firstName = user?.name?.split(' ')[0] ?? 'there'
+
   const saved    = expertDirectory.filter(e => e.saved)
   const upcoming = interviews.filter(i => i.status === 'scheduled')
+
+  // Live counts — mock data + registered experts from context
+  const totalDiscovered = expertDirectory.length + expertRegistry.length
+  const totalSaved      = saved.length
 
   return (
     <div className="space-y-6 max-w-6xl">
       <div>
-        <h2 className="text-xl font-bold text-moss-700">Welcome back, {collegeProfile.contactPerson.name.split(' ')[1]} 👋</h2>
+        <h2 className="text-xl font-bold text-moss-700">Welcome, {firstName} 👋</h2>
         <p className="text-sm text-moss-400 mt-0.5">Here's your CONEXA college dashboard at a glance.</p>
       </div>
 
-      {/* Profile completion */}
-      <div className="card p-5 bg-gradient-to-r from-sage-50 to-cream-100 border-sage-200">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-moss-700 mb-1">Profile Completion</p>
-            <div className="w-full bg-sand-200 rounded-full h-2.5">
-              <div className="bg-sage-500 h-2.5 rounded-full transition-all duration-700" style={{ width: `${collegeProfile.completionPercent}%` }} />
-            </div>
-            <p className="text-xs text-moss-400 mt-1">{collegeProfile.completionPercent}% complete — add department details to reach 90%</p>
-          </div>
-          <Link to="/college/profile" className="btn-outline text-xs flex-shrink-0">Complete Profile</Link>
-        </div>
-      </div>
-
-      {/* Stats */}
+      {/* Stats — metrics only, no navigation */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard icon={Search}        label="Experts Discovered"    value={collegeStats.expertsDiscovered}    sub="in directory"       iconBg="bg-sage-100 text-sage-600"             to="/college/discover" />
-        <StatCard icon={Bookmark}      label="Saved Experts"         value={collegeStats.savedExperts}         sub="shortlisted"        iconBg="bg-terracotta-100 text-terracotta-500"  to="/college/saved" />
-        <StatCard icon={FileText}      label="Active Requests"       value={collegeStats.activeRequests}       sub="in progress"        iconBg="bg-moss-100 text-moss-600"             to="/college/applications" />
-        <StatCard icon={CalendarClock} label="Upcoming Interviews"   value={collegeStats.upcomingInterviews}   sub="scheduled"          iconBg="bg-sand-200 text-moss-500"             to="/college/interviews" />
-        <StatCard icon={ShieldCheck}   label="Verified Experts"      value={collegeStats.verifiedExperts}      sub="active engagements" iconBg="bg-sage-100 text-sage-600"             to="/college/verified" />
-        <StatCard icon={TrendingUp}    label="Completed Engagements" value={collegeStats.completedEngagements} sub="all time"           iconBg="bg-moss-100 text-moss-600"             to="/college/verified" />
+        <StatCard icon={Search}        label="Experts Discovered"    value={totalDiscovered}              sub="in directory"       iconBg="bg-sage-100 text-sage-600" />
+        <StatCard icon={Bookmark}      label="Saved Experts"         value={totalSaved}                   sub="shortlisted"        iconBg="bg-terracotta-100 text-terracotta-500" />
+        <StatCard icon={FileText}      label="Active Requests"       value={applications.length}          sub="in progress"        iconBg="bg-moss-100 text-moss-600" />
+        <StatCard icon={CalendarClock} label="Upcoming Interviews"   value={upcoming.length}              sub="scheduled"         iconBg="bg-sand-200 text-moss-500" />
+        <StatCard icon={ShieldCheck}   label="Verified Experts"      value={verifiedExperts.length}       sub="active engagements" iconBg="bg-sage-100 text-sage-600" />
+        <StatCard icon={TrendingUp}    label="Completed Engagements" value={collegeProfile.completionPercent} sub="all time"      iconBg="bg-moss-100 text-moss-600" />
       </div>
 
       {/* Bottom grid */}

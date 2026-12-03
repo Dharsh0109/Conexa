@@ -1,4 +1,4 @@
-import{c as I,n as O,r as n,j as e,S as R,o as Q,p as U,l as w,k as _,G as q,X,E as W,q as Y}from"./index-C2nOg9II.js";import{e as D}from"./collegeMockData-DothfsYs.js";import{B as y}from"./bookmark-DHEKJWBS.js";/**
+import{c as I,i as O,r as n,j as e,S as R,o as Q,p as U,m as w,l as _,G as q,X,E as W,q as Y}from"./index-DCHNp4dP.js";import{e as D}from"./collegeMockData-Db8mCH3f.js";import{B as y}from"./bookmark-CwM2F28n.js";/**
  * @license lucide-react v0.378.0 - ISC
  *
  * This source code is licensed under the ISC license.
