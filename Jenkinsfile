@@ -41,9 +41,16 @@ pipeline {
                     passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     bat '''
+                    @echo off
                     echo %DOCKERHUB_TOKEN% | "%DOCKER%" login -u %DOCKERHUB_USER% --password-stdin
+                    if errorlevel 1 exit /b 1
+
                     "%DOCKER%" push %IMAGE_NAME%:%BUILD_NUMBER%
+                    if errorlevel 1 exit /b 1
+
                     "%DOCKER%" push %IMAGE_NAME%:latest
+                    if errorlevel 1 exit /b 1
+
                     "%DOCKER%" logout
                     '''
                 }
