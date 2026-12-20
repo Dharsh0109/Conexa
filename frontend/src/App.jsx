@@ -41,6 +41,7 @@ import ExpertGitHub         from './pages/expert/ExpertGitHub.jsx'
 import ExpertVerification   from './pages/expert/ExpertVerification.jsx'
 import ExpertOpportunities  from './pages/expert/ExpertOpportunities.jsx'
 import ExpertInterviews     from './pages/expert/ExpertInterviews.jsx'
+import ExpertSettings      from './pages/expert/ExpertSettings.jsx'
 
 // College dashboard (lazy-loaded)
 const CollegeLayout        = lazy(() => import('./layouts/CollegeLayout.jsx'))
@@ -52,6 +53,7 @@ const Applications         = lazy(() => import('./pages/college/Applications.jsx
 const InterviewManagement  = lazy(() => import('./pages/college/InterviewManagement.jsx'))
 const EvaluationFeedback   = lazy(() => import('./pages/college/EvaluationFeedback.jsx'))
 const VerifiedExperts      = lazy(() => import('./pages/college/VerifiedExperts.jsx'))
+const CollegeSettings      = lazy(() => import('./pages/college/CollegeSettings.jsx'))
 
 const Spinner = () => (
   <div className="flex items-center justify-center h-screen bg-cream-100">
@@ -98,7 +100,7 @@ function AppRoutes() {
             <Route path="/expert/opportunities"  element={<ExpertOpportunities />} />
             <Route path="/expert/interviews"     element={<ExpertInterviews />} />
             <Route path="/expert/notifications"  element={<NotificationsPage role="expert" />} />
-            <Route path="/expert/settings"       element={<ComingSoonPage title="Settings" description="Manage your expert account." />} />
+            <Route path="/expert/settings"       element={<ExpertSettings />} />
           </Route>
         </Route>
 
@@ -114,7 +116,7 @@ function AppRoutes() {
             <Route path="/college/evaluation"    element={<EvaluationFeedback />} />
             <Route path="/college/verified"      element={<VerifiedExperts />} />
             <Route path="/college/notifications" element={<NotificationsPage role="college" />} />
-            <Route path="/college/settings"      element={<ComingSoonPage title="Settings" description="Manage your college account." />} />
+            <Route path="/college/settings"      element={<CollegeSettings />} />
           </Route>
         </Route>
 
