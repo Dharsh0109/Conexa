@@ -5,10 +5,11 @@ import {
   ExternalLink, ChevronDown, ArrowUpDown, MapPin,
   Briefcase, GraduationCap, CalendarCheck, Users,
 } from 'lucide-react'
-import { expertDirectory } from '../../data/collegeMockData.js'
-import { useEvaluations }  from '../../context/EvaluationContext.jsx'
-import { ToastContainer }  from '../../components/dashboard/ToastNotification.jsx'
-import { useToast }        from '../../hooks/useToast.js'
+import { expertDirectory, collegeProfile } from '../../data/collegeMockData.js'
+import { useEvaluations }    from '../../context/EvaluationContext.jsx'
+import { useNotifications }  from '../../context/NotificationContext.jsx'
+import { ToastContainer }    from '../../components/dashboard/ToastNotification.jsx'
+import { useToast }          from '../../hooks/useToast.js'
 
 // ── Filter options ────────────────────────────────────────────
 const DOMAINS = [
@@ -410,6 +411,7 @@ function ProfileModal({ expert, record, saved, onSave, onRequest, requested, onC
 // ── Main page ─────────────────────────────────────────────────
 export default function VerifiedExperts() {
   const { verifiedExperts } = useEvaluations()
+  const { pushNotification } = useNotifications()
   const { toasts, toast, dismiss } = useToast()
 
   // Build enriched list: join verifiedExperts records (engagementStatus !== 'pending_admin')
@@ -472,6 +474,18 @@ export default function VerifiedExperts() {
     if (requestedIds.has(expertId)) return
     setRequestedIds(prev => new Set([...prev, expertId]))
     const expert = expertDirectory.find(e => e.id === expertId)
+    // Notify the expert that a collaboration request was received
+    pushNotification('expert', {
+      notifType: 'collab_received',
+      title:     'Collaboration Request Received',
+      body:      `${collegeProfile.shortName} has sent you a collaboration request. Check your dashboard for details.`,
+    })
+    // Notify the college that the request was sent
+    pushNotification('college', {
+      notifType: 'collab_accepted',
+      title:     'Collaboration Request Sent',
+      body:      `Your collaboration request has been sent to ${expert?.name ?? 'the expert'}.`,
+    })
     toast({
       type: 'success',
       title: 'Collaboration request sent',

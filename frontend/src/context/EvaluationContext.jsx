@@ -1,25 +1,18 @@
 import { createContext, useContext, useState } from 'react'
 import {
-  evaluations  as initialEvals,
+  evaluations     as initialEvals,
   verifiedExperts as initialVerified,
   expertDirectory,
 } from '../data/collegeMockData.js'
 
-// ── Evaluation & Verification store ───────────────────────────
-// College professors submit evaluations here after in-person interviews.
-// Final verification always requires Super Admin approval — never auto-granted.
-
 const EvaluationContext = createContext(null)
 
-export function EvaluationProvider({ children }) {
+export function EvaluationProvider({ children, pushNotification }) {
   const [evaluations,     setEvaluations]     = useState(initialEvals)
   const [verifiedExperts, setVerifiedExperts] = useState(initialVerified)
 
-  /**
-   * Submit a new evaluation.
-   * @param {object} payload  — all form fields
-   * @param {function} markInterviewEvaluated — callback from InterviewContext
-   */
+  const push = pushNotification ?? (() => {})
+
   const submitEvaluation = (payload, markInterviewEvaluated) => {
     const avg = +(
       Object.values(payload.scores).reduce((s, v) => s + v, 0) /
@@ -27,20 +20,29 @@ export function EvaluationProvider({ children }) {
     ).toFixed(2)
 
     const evaluation = {
-      id:              Date.now(),
+      id:             Date.now(),
       ...payload,
-      averageScore:    avg,
-      evaluationDate:  new Date().toISOString().split('T')[0],
-      status:          'completed',
+      averageScore:   avg,
+      evaluationDate: new Date().toISOString().split('T')[0],
+      status:         'completed',
     }
 
     setEvaluations(prev => [evaluation, ...prev])
-
-    // Mark the interview as evaluated (status → 'evaluated')
     if (markInterviewEvaluated) markInterviewEvaluated(payload.interviewId)
 
-    // Add / update the expert's verification record as 'pending_admin'
-    // regardless of recommendation — Super Admin must approve final verification
+    // Notify expert that their evaluation is complete
+    push('expert', {
+      notifType: 'evaluation_completed',
+      title:     'Evaluation Completed',
+      body:      `Your technical interview evaluation for ${payload.evaluationCategory} at ${payload.department} has been completed. Score: ${avg}/5. Awaiting Super Admin approval.`,
+    })
+    // Notify college that evaluation was saved
+    push('college', {
+      notifType: 'evaluation_completed',
+      title:     'Evaluation Submitted',
+      body:      `Evaluation for ${payload.expertName} (${payload.evaluationCategory}) has been submitted with an average score of ${avg}/5.`,
+    })
+
     const expert = expertDirectory.find(e => e.id === payload.expertId)
     setVerifiedExperts(prev => {
       const exists = prev.find(v => v.expertId === payload.expertId)

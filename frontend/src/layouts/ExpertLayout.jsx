@@ -7,29 +7,31 @@ import {
 } from 'lucide-react'
 import Logo from '../components/ui/Logo.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useNotifications } from '../context/NotificationContext.jsx'
 
 const NAV = [
-  { label: 'Overview',            icon: LayoutDashboard, to: '/expert' },
-  { label: 'My Profile',          icon: User,            to: '/expert/profile' },
-  { label: 'Skills & Expertise',  icon: Zap,             to: '/expert/skills' },
-  { label: 'Certifications',      icon: Award,           to: '/expert/certifications' },
-  { label: 'Projects & Portfolio',icon: FolderGit2,      to: '/expert/projects' },
-  { label: 'GitHub Profile',      icon: Github,          to: '/expert/github' },
-  { label: 'Verification Status', icon: ShieldCheck,     to: '/expert/verification' },
-  { label: 'College Opportunities',icon: Building2,      to: '/expert/opportunities' },
-  { label: 'Interview Schedule',  icon: CalendarClock,   to: '/expert/interviews' },
-  { label: 'Notifications',       icon: Bell,            to: '/expert/notifications' },
-  { label: 'Settings',            icon: Settings,        to: '/expert/settings' },
+  { label: 'Overview',             icon: LayoutDashboard, to: '/expert' },
+  { label: 'My Profile',           icon: User,            to: '/expert/profile' },
+  { label: 'Skills & Expertise',   icon: Zap,             to: '/expert/skills' },
+  { label: 'Certifications',       icon: Award,           to: '/expert/certifications' },
+  { label: 'Projects & Portfolio', icon: FolderGit2,      to: '/expert/projects' },
+  { label: 'GitHub Profile',       icon: Github,          to: '/expert/github' },
+  { label: 'Verification Status',  icon: ShieldCheck,     to: '/expert/verification' },
+  { label: 'College Opportunities',icon: Building2,       to: '/expert/opportunities' },
+  { label: 'Interview Schedule',   icon: CalendarClock,   to: '/expert/interviews' },
+  { label: 'Notifications',        icon: Bell,            to: '/expert/notifications' },
+  { label: 'Settings',             icon: Settings,        to: '/expert/settings' },
 ]
 
 export default function ExpertLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const { unreadCount } = useNotifications()
+  const unread = unreadCount('expert')
 
-  // Derive initials from the logged-in user's name
   const initials = user?.name
-    ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+    ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
     : 'EX'
 
   return (
@@ -80,7 +82,15 @@ export default function ExpertLayout() {
               className={({ isActive }) => isActive ? 'sidebar-link-active' : 'sidebar-link'}
               title={collapsed ? label : undefined}
             >
-              <Icon size={17} className="flex-shrink-0" />
+              <div className="relative flex-shrink-0">
+                <Icon size={17} />
+                {label === 'Notifications' && unread > 0 && (
+                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-terracotta-400
+                                   text-white text-[8px] font-bold flex items-center justify-center">
+                    {unread > 9 ? '9+' : unread}
+                  </span>
+                )}
+              </div>
               {!collapsed && <span className="text-sm">{label}</span>}
             </NavLink>
           ))}
@@ -108,6 +118,20 @@ export default function ExpertLayout() {
             <span className="text-xs text-moss-400 hidden sm:block">
               Verification: <span className="text-terracotta-500 font-medium">Pending</span>
             </span>
+            {/* Bell button */}
+            <NavLink
+              to="/expert/notifications"
+              className="relative p-1.5 rounded-lg hover:bg-sand-100 transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell size={17} className="text-moss-500" />
+              {unread > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-terracotta-400
+                                 text-white text-[8px] font-bold flex items-center justify-center">
+                  {unread > 9 ? '9+' : unread}
+                </span>
+              )}
+            </NavLink>
             <div className="w-8 h-8 rounded-full bg-sage-500 flex items-center justify-center text-white text-xs font-semibold">
               {initials}
             </div>

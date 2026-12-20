@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { X, Star, AlertCircle, CalendarClock, MapPin, Users, Tag, User } from 'lucide-react'
 import { collegeProfile } from '../../data/collegeMockData.js'
 
@@ -27,7 +27,7 @@ const CRITERIA = [
   {
     key:         'projectUnderstanding',
     label:       'Project Understanding',
-    description: 'Comprehension of the college's engagement goals and requirements',
+    description: "Comprehension of the college's engagement goals and requirements",
   },
   {
     key:         'subjectExpertise',

@@ -6,7 +6,8 @@ import {
   ChevronLeft, ChevronRight, LogOut,
 } from 'lucide-react'
 import Logo from '../components/ui/Logo.jsx'
-import { collegeProfile, collegeNotifications } from '../data/collegeMockData.js'
+import { collegeProfile } from '../data/collegeMockData.js'
+import { useNotifications } from '../context/NotificationContext.jsx'
 
 const NAV = [
   { label: 'Overview',               icon: LayoutDashboard, to: '/college' },
@@ -24,7 +25,8 @@ const NAV = [
 export default function CollegeLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
-  const unread = collegeNotifications.filter(n => !n.read).length
+  const { unreadCount } = useNotifications()
+  const unread = unreadCount('college')
 
   return (
     <div className="flex h-screen overflow-hidden bg-cream-100">
@@ -79,7 +81,7 @@ export default function CollegeLayout() {
                 {label === 'Notifications' && unread > 0 && (
                   <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-terracotta-400
                                    text-white text-[8px] font-bold flex items-center justify-center">
-                    {unread}
+                    {unread > 9 ? '9+' : unread}
                   </span>
                 )}
               </div>
@@ -110,6 +112,20 @@ export default function CollegeLayout() {
             <span className="text-xs text-moss-400 hidden sm:block">
               {collegeProfile.shortName} · <span className="text-sage-600 font-medium">NAAC {collegeProfile.naacGrade}</span>
             </span>
+            {/* Bell button */}
+            <NavLink
+              to="/college/notifications"
+              className="relative p-1.5 rounded-lg hover:bg-sand-100 transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell size={17} className="text-moss-500" />
+              {unread > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-terracotta-400
+                                 text-white text-[8px] font-bold flex items-center justify-center">
+                  {unread > 9 ? '9+' : unread}
+                </span>
+              )}
+            </NavLink>
             <div className="w-8 h-8 rounded-full bg-moss-600 flex items-center justify-center text-white text-xs font-semibold">
               {collegeProfile.logo}
             </div>

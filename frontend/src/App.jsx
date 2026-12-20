@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { AuthProvider } from './context/AuthContext.jsx'
-import { InterviewProvider }  from './context/InterviewContext.jsx'
-import { EvaluationProvider } from './context/EvaluationContext.jsx'
+import { AuthProvider }         from './context/AuthContext.jsx'
+import { NotificationProvider, useNotifications } from './context/NotificationContext.jsx'
+import { InterviewProvider }    from './context/InterviewContext.jsx'
+import { EvaluationProvider }   from './context/EvaluationContext.jsx'
 
 // Layouts
 import PublicLayout from './layouts/PublicLayout.jsx'
@@ -23,8 +24,11 @@ import ContactPage     from './pages/public/ContactPage.jsx'
 import LoginPage    from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
-// Placeholder for coming-soon college sub-pages
+// Placeholder for coming-soon pages
 import { ComingSoonPage } from './pages/PlaceholderPages.jsx'
+
+// Notifications page (shared, role-specific via prop)
+import NotificationsPage from './pages/NotificationsPage.jsx'
 
 // Expert dashboard
 import ExpertLayout         from './layouts/ExpertLayout.jsx'
@@ -39,15 +43,15 @@ import ExpertOpportunities  from './pages/expert/ExpertOpportunities.jsx'
 import ExpertInterviews     from './pages/expert/ExpertInterviews.jsx'
 
 // College dashboard (lazy-loaded)
-const CollegeLayout   = lazy(() => import('./layouts/CollegeLayout.jsx'))
-const CollegeOverview = lazy(() => import('./pages/college/CollegeOverview.jsx'))
-const CollegeProfile  = lazy(() => import('./pages/college/CollegeProfile.jsx'))
-const DiscoverExperts = lazy(() => import('./pages/college/DiscoverExperts.jsx'))
-const SavedExperts    = lazy(() => import('./pages/college/SavedExperts.jsx'))
-const Applications          = lazy(() => import('./pages/college/Applications.jsx'))
-const InterviewManagement   = lazy(() => import('./pages/college/InterviewManagement.jsx'))
-const EvaluationFeedback    = lazy(() => import('./pages/college/EvaluationFeedback.jsx'))
-const VerifiedExperts       = lazy(() => import('./pages/college/VerifiedExperts.jsx'))
+const CollegeLayout        = lazy(() => import('./layouts/CollegeLayout.jsx'))
+const CollegeOverview      = lazy(() => import('./pages/college/CollegeOverview.jsx'))
+const CollegeProfile       = lazy(() => import('./pages/college/CollegeProfile.jsx'))
+const DiscoverExperts      = lazy(() => import('./pages/college/DiscoverExperts.jsx'))
+const SavedExperts         = lazy(() => import('./pages/college/SavedExperts.jsx'))
+const Applications         = lazy(() => import('./pages/college/Applications.jsx'))
+const InterviewManagement  = lazy(() => import('./pages/college/InterviewManagement.jsx'))
+const EvaluationFeedback   = lazy(() => import('./pages/college/EvaluationFeedback.jsx'))
+const VerifiedExperts      = lazy(() => import('./pages/college/VerifiedExperts.jsx'))
 
 const Spinner = () => (
   <div className="flex items-center justify-center h-screen bg-cream-100">
@@ -55,71 +59,82 @@ const Spinner = () => (
   </div>
 )
 
+// Inner tree — has access to NotificationContext
+function AppRoutes() {
+  const { pushNotification } = useNotifications()
+
+  return (
+    <InterviewProvider pushNotification={pushNotification}>
+    <EvaluationProvider pushNotification={pushNotification}>
+    <Suspense fallback={<Spinner />}>
+      <Routes>
+
+        {/* ── Public website ──────────────────────────── */}
+        <Route element={<PublicLayout />}>
+          <Route path="/"             element={<LandingPage />} />
+          <Route path="/about"        element={<AboutPage />} />
+          <Route path="/for-colleges" element={<ForCollegesPage />} />
+          <Route path="/for-experts"  element={<ForExpertsPage />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/contact"      element={<ContactPage />} />
+        </Route>
+
+        {/* ── Auth pages ──────────────────────────────── */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login"    element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+
+        {/* ── Expert dashboard ────────────────────────── */}
+        <Route element={<ProtectedRoute allowedRole="expert" />}>
+          <Route element={<ExpertLayout />}>
+            <Route path="/expert"                element={<ExpertOverview />} />
+            <Route path="/expert/profile"        element={<ExpertProfile />} />
+            <Route path="/expert/skills"         element={<ExpertSkills />} />
+            <Route path="/expert/certifications" element={<ExpertCertifications />} />
+            <Route path="/expert/projects"       element={<ExpertProjects />} />
+            <Route path="/expert/github"         element={<ExpertGitHub />} />
+            <Route path="/expert/verification"   element={<ExpertVerification />} />
+            <Route path="/expert/opportunities"  element={<ExpertOpportunities />} />
+            <Route path="/expert/interviews"     element={<ExpertInterviews />} />
+            <Route path="/expert/notifications"  element={<NotificationsPage role="expert" />} />
+            <Route path="/expert/settings"       element={<ComingSoonPage title="Settings" description="Manage your expert account." />} />
+          </Route>
+        </Route>
+
+        {/* ── College dashboard ───────────────────────── */}
+        <Route element={<ProtectedRoute allowedRole="institution" />}>
+          <Route element={<CollegeLayout />}>
+            <Route path="/college"               element={<CollegeOverview />} />
+            <Route path="/college/profile"       element={<CollegeProfile />} />
+            <Route path="/college/discover"      element={<DiscoverExperts />} />
+            <Route path="/college/saved"         element={<SavedExperts />} />
+            <Route path="/college/applications"  element={<Applications />} />
+            <Route path="/college/interviews"    element={<InterviewManagement />} />
+            <Route path="/college/evaluation"    element={<EvaluationFeedback />} />
+            <Route path="/college/verified"      element={<VerifiedExperts />} />
+            <Route path="/college/notifications" element={<NotificationsPage role="college" />} />
+            <Route path="/college/settings"      element={<ComingSoonPage title="Settings" description="Manage your college account." />} />
+          </Route>
+        </Route>
+
+        {/* ── Catch-all ───────────────────────────────── */}
+        <Route path="/dashboard" element={<Navigate to="/" replace />} />
+        <Route path="*"          element={<Navigate to="/" replace />} />
+
+      </Routes>
+    </Suspense>
+    </EvaluationProvider>
+    </InterviewProvider>
+  )
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <InterviewProvider>
-      <EvaluationProvider>
-      <Suspense fallback={<Spinner />}>
-        <Routes>
-
-          {/* ── Public website ──────────────────────────── */}
-          <Route element={<PublicLayout />}>
-            <Route path="/"             element={<LandingPage />} />
-            <Route path="/about"        element={<AboutPage />} />
-            <Route path="/for-colleges" element={<ForCollegesPage />} />
-            <Route path="/for-experts"  element={<ForExpertsPage />} />
-            <Route path="/how-it-works" element={<HowItWorksPage />} />
-            <Route path="/contact"      element={<ContactPage />} />
-          </Route>
-
-          {/* ── Auth pages ──────────────────────────────── */}
-          <Route element={<AuthLayout />}>
-            <Route path="/login"    element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-          </Route>
-
-          {/* ── Expert dashboard (role = expert) ────────── */}
-          <Route element={<ProtectedRoute allowedRole="expert" />}>
-            <Route element={<ExpertLayout />}>
-              <Route path="/expert"                element={<ExpertOverview />} />
-              <Route path="/expert/profile"        element={<ExpertProfile />} />
-              <Route path="/expert/skills"         element={<ExpertSkills />} />
-              <Route path="/expert/certifications" element={<ExpertCertifications />} />
-              <Route path="/expert/projects"       element={<ExpertProjects />} />
-              <Route path="/expert/github"         element={<ExpertGitHub />} />
-              <Route path="/expert/verification"   element={<ExpertVerification />} />
-              <Route path="/expert/opportunities"  element={<ExpertOpportunities />} />
-              <Route path="/expert/interviews"     element={<ExpertInterviews />} />
-              <Route path="/expert/notifications"  element={<ComingSoonPage title="Notifications"  description="Stay up to date with your activity." />} />
-              <Route path="/expert/settings"       element={<ComingSoonPage title="Settings"       description="Manage your expert account." />} />
-            </Route>
-          </Route>
-
-          {/* ── College dashboard (role = institution) ──── */}
-          <Route element={<ProtectedRoute allowedRole="institution" />}>
-            <Route element={<CollegeLayout />}>
-              <Route path="/college"               element={<CollegeOverview />} />
-              <Route path="/college/profile"       element={<CollegeProfile />} />
-              <Route path="/college/discover"      element={<DiscoverExperts />} />
-              <Route path="/college/saved"         element={<SavedExperts />} />
-              <Route path="/college/applications"  element={<Applications />} />
-              <Route path="/college/interviews"    element={<InterviewManagement />} />
-              <Route path="/college/evaluation"    element={<EvaluationFeedback />} />
-              <Route path="/college/verified"      element={<VerifiedExperts />} />
-              <Route path="/college/notifications" element={<ComingSoonPage title="Notifications"         description="Stay up to date with college activity." />} />
-              <Route path="/college/settings"      element={<ComingSoonPage title="Settings"              description="Manage your college account." />} />
-            </Route>
-          </Route>
-
-          {/* ── Catch-all: redirect old /dashboard to role-correct home ── */}
-          <Route path="/dashboard" element={<Navigate to="/" replace />} />
-          <Route path="*"          element={<Navigate to="/" replace />} />
-
-        </Routes>
-      </Suspense>
-      </EvaluationProvider>
-      </InterviewProvider>
+      <NotificationProvider>
+        <AppRoutes />
+      </NotificationProvider>
     </AuthProvider>
   )
 }
