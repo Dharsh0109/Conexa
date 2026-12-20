@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
-import { InterviewProvider } from './context/InterviewContext.jsx'
+import { InterviewProvider }  from './context/InterviewContext.jsx'
+import { EvaluationProvider } from './context/EvaluationContext.jsx'
 
 // Layouts
 import PublicLayout from './layouts/PublicLayout.jsx'
@@ -45,6 +46,7 @@ const DiscoverExperts = lazy(() => import('./pages/college/DiscoverExperts.jsx')
 const SavedExperts    = lazy(() => import('./pages/college/SavedExperts.jsx'))
 const Applications          = lazy(() => import('./pages/college/Applications.jsx'))
 const InterviewManagement   = lazy(() => import('./pages/college/InterviewManagement.jsx'))
+const EvaluationFeedback    = lazy(() => import('./pages/college/EvaluationFeedback.jsx'))
 
 const Spinner = () => (
   <div className="flex items-center justify-center h-screen bg-cream-100">
@@ -56,6 +58,7 @@ export default function App() {
   return (
     <AuthProvider>
       <InterviewProvider>
+      <EvaluationProvider>
       <Suspense fallback={<Spinner />}>
         <Routes>
 
@@ -101,7 +104,7 @@ export default function App() {
               <Route path="/college/saved"         element={<SavedExperts />} />
               <Route path="/college/applications"  element={<Applications />} />
               <Route path="/college/interviews"    element={<InterviewManagement />} />
-              <Route path="/college/evaluation"    element={<ComingSoonPage title="Evaluation & Feedback" description="Review interview assessments and feedback." />} />
+              <Route path="/college/evaluation"    element={<EvaluationFeedback />} />
               <Route path="/college/verified"      element={<ComingSoonPage title="Verified Experts"      description="Review your verified expert engagements." />} />
               <Route path="/college/notifications" element={<ComingSoonPage title="Notifications"         description="Stay up to date with college activity." />} />
               <Route path="/college/settings"      element={<ComingSoonPage title="Settings"              description="Manage your college account." />} />
@@ -114,6 +117,7 @@ export default function App() {
 
         </Routes>
       </Suspense>
+      </EvaluationProvider>
       </InterviewProvider>
     </AuthProvider>
   )

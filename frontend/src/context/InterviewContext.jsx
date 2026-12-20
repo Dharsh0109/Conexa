@@ -41,6 +41,13 @@ export function InterviewProvider({ children }) {
     )
   }
 
+  // Mark as evaluated (after professor submits evaluation form)
+  const markInterviewEvaluated = (id) => {
+    setInterviews(prev =>
+      prev.map(iv => iv.id === id ? { ...iv, evaluated: true } : iv)
+    )
+  }
+
   return (
     <InterviewContext.Provider value={{
       interviews,
@@ -48,6 +55,7 @@ export function InterviewProvider({ children }) {
       rescheduleInterview,
       cancelInterview,
       completeInterview,
+      markInterviewEvaluated,
     }}>
       {children}
     </InterviewContext.Provider>
