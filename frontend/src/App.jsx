@@ -47,6 +47,7 @@ const SavedExperts    = lazy(() => import('./pages/college/SavedExperts.jsx'))
 const Applications          = lazy(() => import('./pages/college/Applications.jsx'))
 const InterviewManagement   = lazy(() => import('./pages/college/InterviewManagement.jsx'))
 const EvaluationFeedback    = lazy(() => import('./pages/college/EvaluationFeedback.jsx'))
+const VerifiedExperts       = lazy(() => import('./pages/college/VerifiedExperts.jsx'))
 
 const Spinner = () => (
   <div className="flex items-center justify-center h-screen bg-cream-100">
@@ -105,7 +106,7 @@ export default function App() {
               <Route path="/college/applications"  element={<Applications />} />
               <Route path="/college/interviews"    element={<InterviewManagement />} />
               <Route path="/college/evaluation"    element={<EvaluationFeedback />} />
-              <Route path="/college/verified"      element={<ComingSoonPage title="Verified Experts"      description="Review your verified expert engagements." />} />
+              <Route path="/college/verified"      element={<VerifiedExperts />} />
               <Route path="/college/notifications" element={<ComingSoonPage title="Notifications"         description="Stay up to date with college activity." />} />
               <Route path="/college/settings"      element={<ComingSoonPage title="Settings"              description="Manage your college account." />} />
             </Route>
